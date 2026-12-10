@@ -1,0 +1,171 @@
+/* Events page: a heading, then one entry per event (its date in a doorway, the details beside it). */
+
+#events { padding-top: calc(var(--header-h) + clamp(40px, 8vh, 96px)); }
+#events::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(50% 42% at 78% 30%, rgba(212, 168, 75, .12), transparent 72%);
+  pointer-events: none;
+}
+
+#events .ev__head { max-width: 44rem; margin-bottom: clamp(36px, 6vw, 72px); }
+#events .ev__title { margin-bottom: clamp(14px, 2vw, 24px); }
+
+/* One event: its date stands in a doorway (the same arch and pool of light as the Temple of Speak door on
+   the homepage), the details sit beside it on the room itself. No box around the pair. */
+#events .ev-card + .ev-card { margin-top: clamp(40px, 6vw, 80px); }
+#events .ev-card {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 80px);
+  padding-top: clamp(28px, 4vw, 56px);
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+#events .ev-door {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  aspect-ratio: 4 / 5.2;
+  padding-bottom: 12%;
+  border-radius: 999px 999px 0 0;
+  background:
+    radial-gradient(ellipse 84% 36% at 50% 100%, rgba(224, 178, 84, .4), rgba(212, 168, 75, .12) 52%, transparent 78%),
+    linear-gradient(180deg, #060f1b 0%, #0a1a2c 52%, #123150 100%);
+  box-shadow: inset 0 0 0 1px rgba(183, 161, 122, .4);
+  text-align: center;
+}
+/* the speaker's mark on the doorway floor */
+#events .ev-door::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5.5%;
+  width: 46%;
+  height: 7.5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tungsten), var(--stage-gold) 52%, transparent 100%);
+  transform: translateX(-50%);
+}
+#events .ev-door__month {
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--stage-gold);
+}
+#events .ev-door__year {
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 2rem + 3.4vw, 4.8rem);
+  font-weight: 340;
+  font-variation-settings: "opsz" 144;
+  line-height: .95;
+  letter-spacing: -.02em;
+  color: var(--tungsten);
+}
+
+#events .ev-card__body { min-width: 0; }
+#events .ev-card__chip { margin: 0 0 1.1rem; }
+#events .ev-card__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--stage-gold);
+  box-shadow: 0 0 0 3px rgba(212, 168, 75, .2);
+}
+#events .ev-card__title { margin: 0 0 .9rem; }
+#events .ev-card__text { margin: 0 0 1.6rem; max-width: 60ch; color: var(--fg-soft); text-wrap: pretty; }
+
+#events .ev-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem clamp(20px, 3vw, 40px);
+  margin: 0 0 2rem;
+  padding: 1.4rem 0;
+  border-block: 1px solid var(--rule);
+}
+#events .ev-facts dt {
+  margin-bottom: .25rem;
+  font-size: .74rem;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--stage-gold);
+}
+#events .ev-facts dd { margin: 0; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.3; }
+
+#events .ev-card__ctas { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.4rem; }
+#events .ev-card__more { margin: 0; }
+
+#events .ev-also { margin-top: clamp(48px, 7vw, 96px); padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid var(--rule); }
+#events .ev-also__text { margin: .8rem 0 0; max-width: 60ch; color: var(--fg-soft); text-wrap: pretty; }
+
+@media (max-width: 759.98px) {
+  #events .ev-card { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  #events .ev-door { width: min(44%, 9.5rem); }
+  #events .ev-door__month { font-size: .66rem; letter-spacing: .16em; }
+  #events .ev-door__year { font-size: 2.9rem; }
+  #events .ev-facts { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  #events .ev-facts div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; }
+  #events .ev-facts dt { margin: 0; padding-top: .3rem; }
+  #events .ev-card__ctas .btn { width: 100%; }
+}
+
+#events .ev-empty { padding-top: clamp(28px, 4vw, 56px); border-top: 1px solid var(--rule); }
+#events .ev-empty__title { margin: 0 0 .9rem; }
+#events .ev-empty__text { margin: 0 0 1.8rem; max-width: 60ch; font-size: 1.05rem; color: var(--fg-soft); }
+
+/* Past events: one quiet row under the cards that opens on click. */
+#events .ev-past-wrap { margin-top: clamp(48px, 7vw, 96px); border-block: 1px solid var(--rule); }
+#events .ev-past__summary {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 56px;
+  padding: .6rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--stage-gold);
+}
+#events .ev-past__summary::-webkit-details-marker { display: none; }
+#events .ev-past__summary::after {
+  content: "";
+  width: .55rem;
+  height: .55rem;
+  margin-left: auto;
+  margin-right: .3rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform .25s ease;
+}
+#events .ev-past[open] > .ev-past__summary::after { transform: translateY(25%) rotate(-135deg); }
+#events .ev-past__summary:focus-visible { outline: 2px solid var(--stage-gold); outline-offset: 4px; }
+#events .ev-past__count { letter-spacing: 0; color: var(--fg-soft); }
+#events .ev-past__list { margin: 0; padding: 0 0 1rem; list-style: none; }
+#events .ev-past__item {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: .2rem clamp(16px, 3vw, 40px);
+  align-items: baseline;
+  padding: .95rem 0;
+  border-top: 1px solid var(--rule);
+}
+#events .ev-past__date { font-size: .9rem; color: var(--fg-soft); }
+#events .ev-past__title { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.3; }
+#events .ev-past__venue { font-size: .9rem; color: var(--fg-soft); }
+@media (max-width: 759.98px) {
+  #events .ev-past__item { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { #events .ev-past__summary::after { transition: none; } }
