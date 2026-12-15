@@ -782,6 +782,69 @@
     if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) doc.fonts.ready.then(function () { VB.refresh(); }, function () { /* ignore */ });
   }
 
+  // Email links. On a phone a mailto link opens the mail app, so it is left alone. On a computer with no mail app
+  // set up the same link does nothing at all, and the page cannot tell. So there a click opens a small menu:
+  // write it in Gmail (a ready draft in a new tab), in the computer's mail app, or copy the address.
+  var mailMenu = null, mailFrom = null;
+  var closeMail = function (refocus) {
+    if (!mailMenu || mailMenu.hidden) return;
+    mailMenu.hidden = true;
+    if (refocus && mailFrom && mailFrom.focus) mailFrom.focus();
+  };
+  var openMail = function (link) {
+    var href = link.getAttribute('href');
+    var addr = decodeURIComponent(href.slice(7).split('?')[0]);
+    var subject = (/[?&]subject=([^&]*)/.exec(href) || [])[1] || '';
+    if (!addr) return false;
+    if (!mailMenu) {
+      mailMenu = doc.createElement('div');
+      mailMenu.className = 'mail-menu';
+      mailMenu.setAttribute('role', 'dialog');
+      mailMenu.setAttribute('aria-labelledby', 'mail-menu-title');
+      mailMenu.innerHTML = '<p class="mail-menu__title" id="mail-menu-title"></p>' +
+        '<a class="btn" data-mail="gmail" target="_blank" rel="noopener">Write it in Gmail<span class="sr-only"> (opens in a new tab)</span></a>' +
+        '<a class="btn btn--ghost" data-mail="app">Use my mail app</a>' +
+        '<button type="button" class="btn btn--ghost" data-mail="copy">Copy the address</button>' +
+        '<button type="button" class="mail-menu__close" data-mail="close">Close</button>';
+      doc.body.appendChild(mailMenu);
+      mailMenu.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-mail]') : null;
+        if (!b) return;
+        var kind = b.getAttribute('data-mail');
+        if (kind === 'copy') {
+          e.preventDefault();
+          var done = function (ok) { b.textContent = ok ? 'Copied' : mailMenu.getAttribute('data-addr'); };
+          if (win.navigator.clipboard && win.navigator.clipboard.writeText) {
+            win.navigator.clipboard.writeText(mailMenu.getAttribute('data-addr')).then(function () { done(true); }, function () { done(false); });
+          } else done(false);
+          return;
+        }
+        closeMail(kind === 'close');
+      });
+    }
+    mailFrom = link;
+    mailMenu.setAttribute('data-addr', addr);
+    mailMenu.querySelector('.mail-menu__title').textContent = 'Email ' + addr;
+    mailMenu.querySelector('[data-mail="gmail"]').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(addr) + (subject ? '&su=' + subject : '');
+    mailMenu.querySelector('[data-mail="app"]').href = href;
+    mailMenu.querySelector('[data-mail="copy"]').textContent = 'Copy the address';
+    mailMenu.hidden = false;
+    mailMenu.querySelector('[data-mail="gmail"]').focus();
+    return true;
+  };
+  doc.addEventListener('click', function (e) {
+    safe('mailto', function () {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      if (mailMenu && !mailMenu.hidden && !t.closest('.mail-menu')) closeMail(false);
+      var a = t.closest('a[href^="mailto:"]');
+      if (!a || a.closest('.mail-menu')) return;
+      if (!(win.matchMedia && win.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+      if (openMail(a)) e.preventDefault();
+    });
+  });
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMail(true); });
+
   if (doc.readyState === 'complete') init();
   else {
     doc.addEventListener('DOMContentLoaded', init);
